@@ -1,0 +1,125 @@
+You are absolutely right. I over-optimized for brevity and cut out the critical implementation details. You need the Full, Uncensored, Senior-Engineer Prompt that leaves nothing to chance.
+
+Here is the complete, extended prompt with every single technical requirement, file structure, and logic gate explicitly defined.
+
+🚀 The Final "God Mode" Prompt
+Copy and paste this entire block into Claude Code / Cursor:
+
+Act as a Lead Python Architect and Quant Engineer.
+
+Project Goal:
+Build Polymarket_Sentinel_V4: A production-grade, local "Manager-Worker" Agent system that detects "Shark" bets on Polymarket, verifies them with a multi-step AI research loop, and visualizes the entire process on a real-time Streamlit dashboard.
+
+1. System Architecture (The "ReAct" Loop)
+
+The system must run as two independent processes:
+
+Process A (The Backend): Scans WebSocket -> Agents -> Writes to DB.
+
+Process B (The Frontend): Reads DB -> Streamlit Dashboard.
+
+2. Detailed Component Specifications
+
+A. market_watcher.py (The Eyes)
+
+Library: py-clob-client (Official Polymarket Wrapper).
+
+Connection: Secure WebSocket (WSS) to the Polymarket CLOB.
+
+Logic:
+
+Filter 1 (Size): Trade Amount > $2,000 USD.
+
+Filter 2 (Time): Market End Date < (Today + 30 Days).
+
+Filter 3 (Spread): (Ask - Bid) < $0.05.
+
+Filter 4 (Dedupe): Check sentinel.db. If market_id exists in active_positions, IGNORE.
+
+Output: Triggers AgentBrain.analyze(market_question, outcome, amount).
+
+B. agent_brain.py (The Intelligence Layer)
+
+Class: SentinelAgents
+
+Step 1: The Manager (Strategist)
+
+Model: gpt-4o-mini (via openai lib).
+
+Prompt: "You are a hedge fund PM. Here is a bet: {bet}. Generate 3 targeted search queries to validate if this is insider info or public news. Return JSON: {'queries': ['q1', 'q2', 'q3']}."
+
+Step 2: The Worker (Researcher)
+
+Model: sonar-pro (via openai lib, base_url=https://api.perplexity.ai).
+
+Action: Execute the 3 queries. Aggregate the raw text.
+
+Step 3: The Judge (Final Decision)
+
+Model: gpt-4o-mini.
+
+Prompt: "Analyze these search results. Does the evidence explicitly support the bet? Calculate a Confidence Score (0-100). Return JSON: {'decision': 'BUY'/'PASS', 'confidence': int, 'reasoning': str}."
+
+Rule: Only BUY if confidence > 75.
+
+C. trader.py (The Hands)
+
+Mode: PAPER_TRADING = True (Hardcoded for safety).
+
+Action:
+
+If BUY: Log a "Virtual Trade" to sentinel.db.
+
+Entry Price: Current Ask.
+
+Size: £50 (Fixed).
+
+Take Profit: +40%.
+
+Stop Loss: -50%.
+
+D. dashboard.py (The UI)
+
+Library: streamlit.
+
+Features:
+
+Auto-Refresh: st.rerun() loop or st_autorefresh every 2 seconds.
+
+Metrics Row: Total PnL, Active Scans, Win Rate.
+
+Data Grid: A styled dataframe showing: [Time, Market, Bet Size, AI Decision, Confidence, Status].
+
+Expander: Click on a row to see the full "AI Reasoning" text.
+
+E. database.py (The Memory)
+
+Tech: sqlite3.
+
+Schema:
+
+trades table: id, timestamp, market_question, outcome, shark_size, ai_score, ai_reasoning, entry_price, current_price, status, pnl.
+
+3. Implementation Requirements
+
+Environment: Use python-dotenv to load POLY_API_KEY, OPENAI_API_KEY, PERPLEXITY_API_KEY.
+
+Concurrency: The Backend must use asyncio for the WebSocket to ensure it doesn't block while the AI is thinking.
+
+Logging: Use rich library for beautiful console output (Cyan for Market Data, Green for AI Buy, Red for Pass).
+
+4. Deliverables (Write these files):
+
+requirements.txt (include streamlit, rich, py-clob-client, openai, python-dotenv, pandas).
+
+setup.py (Database initialization).
+
+agent_brain.py (The AI logic).
+
+market_watcher.py (The WebSocket logic).
+
+dashboard.py (The Streamlit UI).
+
+main_launcher.py (A script that uses subprocess to launch the Bot and Dashboard simultaneously).
+
+Start. Do not summarize. Write the full, functional code.

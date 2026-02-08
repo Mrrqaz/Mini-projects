@@ -1,0 +1,21 @@
+INVOICE #2024-001
+==================
+
+Date: February 8, 2026
+Due Date: March 8, 2026
+
+Bill To:
+  Acme Corporation
+  123 Business Street
+  New York, NY 10001
+
+Description                    Amount
+------------------------------ -------
+Consulting Services            $5,000
+Software Development           $3,500
+Project Management             $1,500
+------------------------------ -------
+                        Total: $10,000
+
+Payment Terms: Net 30
+Thank you for your business!
